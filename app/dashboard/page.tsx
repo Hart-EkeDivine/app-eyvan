@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
+  Avatar,
+  Button,
   Card,
   CardBody,
   CardHeader,
@@ -17,32 +19,24 @@ import {
   TableColumn,
   TableHeader,
   TableRow,
-  Avatar,
-  Button,
 } from "@heroui/react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion, type Variants } from "framer-motion";
 import {
   Area,
   AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
-  Bar,
-  BarChart,
 } from "recharts";
-import {
-  Bell,
-  TrendingUp,
-  Activity,
-  ShieldAlert,
-  Sparkles,
-} from "lucide-react";
 
 import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
 import StatCard from "@/components/ui/StatCard";
+import { TransactionStatus, DashboardTab } from "@/enums/dashboard";
 import {
   analyticsData,
   inventoryData,
@@ -52,21 +46,23 @@ import {
   transactionData,
   usersData,
 } from "@/features/dashboard/data";
+import { Icons } from "@/libs/icons";
+import { cn } from "@/utils/cn";
 
-const fadeUp = {
+const fadeUp: Variants = {
   hidden: { opacity: 0, y: 18 },
-  show: (i: number = 0) => ({
+  show: (custom: number = 0) => ({
     opacity: 1,
     y: 0,
     transition: {
-      delay: i * 0.08,
+      delay: custom * 0.08,
       duration: 0.45,
       ease: "easeOut",
     },
   }),
 };
 
-const panelMotion = {
+const panelMotion: Variants = {
   hidden: { opacity: 0, y: 16, scale: 0.985 },
   show: {
     opacity: 1,
@@ -90,11 +86,13 @@ const panelMotion = {
 
 export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedTab, setSelectedTab] = useState("overview");
+  const [selectedTab, setSelectedTab] = useState<DashboardTab>(
+    DashboardTab.OVERVIEW
+  );
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 900);
-    return () => clearTimeout(timer);
+    const timer = window.setTimeout(() => setIsLoading(false), 900);
+    return () => window.clearTimeout(timer);
   }, []);
 
   return (
@@ -119,19 +117,19 @@ export default function DashboardPage() {
                 <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                   <div className="space-y-4">
                     <Chip
-                      startContent={<Sparkles size={14} />}
+                      startContent={<Icons.sparkles size={14} />}
                       color="primary"
                       variant="flat"
                       className="border border-white/10 bg-primary/10"
                     >
-                    Dashboard Workspace
+                      Dashboard Workspace
                     </Chip>
 
                     <div className="space-y-2">
-                      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                      <h1 className="heading-premium text-3xl font-bold tracking-tight sm:text-4xl">
                         Smart overview for users, analytics, inventory, and system health
                       </h1>
-                      <p className="max-w-2xl text-sm leading-6 text-default-500 sm:text-base">
+                      <p className="text-soft max-w-2xl text-sm leading-6 sm:text-base">
                         Monitor activity, track growth, inspect transactions, and keep the
                         platform stable from one beautifully organized dashboard.
                       </p>
@@ -140,19 +138,19 @@ export default function DashboardPage() {
 
                   <div className="grid grid-cols-2 gap-4 sm:min-w-[340px]">
                     <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
-                      <p className="text-sm text-default-400">Live Alerts</p>
-                      <h3 className="mt-2 text-2xl font-bold">12</h3>
+                      <p className="text-softer text-sm">Live Alerts</p>
+                      <h3 className="heading-premium mt-2 text-2xl font-bold">12</h3>
                       <div className="mt-2 flex items-center gap-2 text-xs text-warning">
-                        <Bell size={14} />
+                        <Icons.bell size={14} />
                         Needs review
                       </div>
                     </div>
 
                     <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
-                      <p className="text-sm text-default-400">Growth Rate</p>
-                      <h3 className="mt-2 text-2xl font-bold">+18%</h3>
+                      <p className="text-softer text-sm">Growth Rate</p>
+                      <h3 className="heading-premium mt-2 text-2xl font-bold">+18%</h3>
                       <div className="mt-2 flex items-center gap-2 text-xs text-success">
-                        <TrendingUp size={14} />
+                        <Icons.trendingUp size={14} />
                         This month
                       </div>
                     </div>
@@ -191,23 +189,25 @@ export default function DashboardPage() {
                   <Tabs
                     aria-label="Dashboard sections"
                     selectedKey={selectedTab}
-                    onSelectionChange={(key) => setSelectedTab(String(key))}
+                    onSelectionChange={(key) =>
+                      setSelectedTab(key as DashboardTab)
+                    }
                     color="primary"
                     variant="underlined"
                     classNames={{
                       base: "w-full",
                       tabList:
-                        "gap-6 w-full relative rounded-none p-0 border-b border-default-200/60 bg-transparent",
+                        "relative w-full gap-6 rounded-none border-b border-default-200/60 bg-transparent p-0",
                       cursor: "w-full bg-primary",
-                      tab: "max-w-fit px-0 h-12 data-[hover-unselected=true]:opacity-80",
+                      tab: "h-12 max-w-fit px-0 data-[hover-unselected=true]:opacity-80",
                       tabContent:
-                        "group-data-[selected=true]:text-primary font-medium transition-colors",
+                        "font-medium transition-colors group-data-[selected=true]:text-primary",
                       panel: "px-0 pt-6",
                     }}
                   >
-                    <Tab key="overview" title="Overview">
+                    <Tab key={DashboardTab.OVERVIEW} title="Overview">
                       <AnimatePresence mode="wait">
-                        {selectedTab === "overview" && (
+                        {selectedTab === DashboardTab.OVERVIEW && (
                           <motion.div
                             key="overview-panel"
                             variants={panelMotion}
@@ -219,7 +219,7 @@ export default function DashboardPage() {
                             <PremiumPanel className="2xl:col-span-2">
                               <CardHeader className="flex flex-col items-start gap-1 px-6 pt-6">
                                 <h2 className="text-xl font-semibold">User Growth</h2>
-                                <p className="text-sm text-default-500">
+                                <p className="text-soft text-sm">
                                   Monthly user and revenue performance
                                 </p>
                               </CardHeader>
@@ -235,11 +235,22 @@ export default function DashboardPage() {
                                         x2="0"
                                         y2="1"
                                       >
-                                        <stop offset="5%" stopColor="currentColor" stopOpacity={0.35} />
-                                        <stop offset="95%" stopColor="currentColor" stopOpacity={0.03} />
+                                        <stop
+                                          offset="5%"
+                                          stopColor="currentColor"
+                                          stopOpacity={0.35}
+                                        />
+                                        <stop
+                                          offset="95%"
+                                          stopColor="currentColor"
+                                          stopOpacity={0.03}
+                                        />
                                       </linearGradient>
                                     </defs>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                                    <CartesianGrid
+                                      strokeDasharray="3 3"
+                                      vertical={false}
+                                    />
                                     <XAxis dataKey="name" />
                                     <YAxis />
                                     <Tooltip />
@@ -258,7 +269,7 @@ export default function DashboardPage() {
                             <PremiumPanel>
                               <CardHeader className="flex flex-col items-start gap-1 px-6 pt-6">
                                 <h2 className="text-xl font-semibold">Notifications</h2>
-                                <p className="text-sm text-default-500">
+                                <p className="text-soft text-sm">
                                   Recent alerts and platform updates
                                 </p>
                               </CardHeader>
@@ -272,9 +283,7 @@ export default function DashboardPage() {
                                     transition={{ delay: index * 0.08 }}
                                     className="rounded-2xl border border-default-200/60 bg-white/5 p-4 backdrop-blur-sm"
                                   >
-                                    <p className="text-sm text-default-700 dark:text-default-300">
-                                      {note}
-                                    </p>
+                                    <p className="text-soft text-sm">{note}</p>
                                   </motion.div>
                                 ))}
                               </CardBody>
@@ -283,7 +292,7 @@ export default function DashboardPage() {
                             <PremiumPanel className="2xl:col-span-2">
                               <CardHeader className="flex flex-col items-start gap-1 px-6 pt-6">
                                 <h2 className="text-xl font-semibold">Recent Transactions</h2>
-                                <p className="text-sm text-default-500">
+                                <p className="text-soft text-sm">
                                   Payments, orders, and subscriptions
                                 </p>
                               </CardHeader>
@@ -308,13 +317,7 @@ export default function DashboardPage() {
                                           <Chip
                                             size="sm"
                                             variant="flat"
-                                            color={
-                                              item.status === "Completed"
-                                                ? "success"
-                                                : item.status === "Pending"
-                                                ? "warning"
-                                                : "danger"
-                                            }
+                                            color={getTransactionStatusColor(item.status)}
                                           >
                                             {item.status}
                                           </Chip>
@@ -329,7 +332,7 @@ export default function DashboardPage() {
                             <PremiumPanel>
                               <CardHeader className="flex flex-col items-start gap-1 px-6 pt-6">
                                 <h2 className="text-xl font-semibold">Inventory Status</h2>
-                                <p className="text-sm text-default-500">
+                                <p className="text-soft text-sm">
                                   Current stock across categories
                                 </p>
                               </CardHeader>
@@ -339,7 +342,7 @@ export default function DashboardPage() {
                                   <div key={item.item} className="space-y-2">
                                     <div className="flex items-center justify-between text-sm">
                                       <span className="font-medium">{item.item}</span>
-                                      <span className="text-default-500">{item.stock}%</span>
+                                      <span className="text-softer">{item.stock}%</span>
                                     </div>
                                     <Progress value={item.progress} aria-label={item.item} />
                                   </div>
@@ -351,9 +354,9 @@ export default function DashboardPage() {
                       </AnimatePresence>
                     </Tab>
 
-                    <Tab key="analytics" title="Analytics">
+                    <Tab key={DashboardTab.ANALYTICS} title="Analytics">
                       <AnimatePresence mode="wait">
-                        {selectedTab === "analytics" && (
+                        {selectedTab === DashboardTab.ANALYTICS && (
                           <motion.div
                             key="analytics-panel"
                             variants={panelMotion}
@@ -365,7 +368,7 @@ export default function DashboardPage() {
                             <PremiumPanel>
                               <CardHeader className="flex flex-col items-start gap-1 px-6 pt-6">
                                 <h2 className="text-xl font-semibold">Revenue Analysis</h2>
-                                <p className="text-sm text-default-500">
+                                <p className="text-soft text-sm">
                                   Monthly financial performance
                                 </p>
                               </CardHeader>
@@ -373,11 +376,18 @@ export default function DashboardPage() {
                               <CardBody className="h-[340px] px-2 pb-4 pt-2 sm:px-4">
                                 <ResponsiveContainer width="100%" height="100%">
                                   <BarChart data={analyticsData}>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                                    <CartesianGrid
+                                      strokeDasharray="3 3"
+                                      vertical={false}
+                                    />
                                     <XAxis dataKey="name" />
                                     <YAxis />
                                     <Tooltip />
-                                    <Bar dataKey="revenue" radius={[10, 10, 0, 0]} className="fill-primary" />
+                                    <Bar
+                                      dataKey="revenue"
+                                      radius={[10, 10, 0, 0]}
+                                      className="fill-primary"
+                                    />
                                   </BarChart>
                                 </ResponsiveContainer>
                               </CardBody>
@@ -386,24 +396,24 @@ export default function DashboardPage() {
                             <PremiumPanel>
                               <CardHeader className="flex flex-col items-start gap-1 px-6 pt-6">
                                 <h2 className="text-xl font-semibold">Performance Notes</h2>
-                                <p className="text-sm text-default-500">
+                                <p className="text-soft text-sm">
                                   Quick interpretation of the dashboard data
                                 </p>
                               </CardHeader>
 
                               <CardBody className="space-y-4 px-6 pb-6">
                                 <InsightCard
-                                  icon={<Activity size={18} />}
+                                  icon={<Icons.activity size={18} />}
                                   title="User growth is steady"
                                   text="The platform continues to gain users month after month with a healthy trend line."
                                 />
                                 <InsightCard
-                                  icon={<TrendingUp size={18} />}
+                                  icon={<Icons.trendingUp size={18} />}
                                   title="Revenue trend is positive"
                                   text="Revenue movement suggests strong engagement and consistent transaction flow."
                                 />
                                 <InsightCard
-                                  icon={<ShieldAlert size={18} />}
+                                  icon={<Icons.shieldAlert size={18} />}
                                   title="Bugs remain manageable"
                                   text="Only a small number of system issues are open, and overall stability looks strong."
                                 />
@@ -414,9 +424,9 @@ export default function DashboardPage() {
                       </AnimatePresence>
                     </Tab>
 
-                    <Tab key="users" title="Users & Settings">
+                    <Tab key={DashboardTab.USERS} title="Users & Settings">
                       <AnimatePresence mode="wait">
-                        {selectedTab === "users" && (
+                        {selectedTab === DashboardTab.USERS && (
                           <motion.div
                             key="users-panel"
                             variants={panelMotion}
@@ -428,7 +438,7 @@ export default function DashboardPage() {
                             <PremiumPanel>
                               <CardHeader className="flex flex-col items-start gap-1 px-6 pt-6">
                                 <h2 className="text-xl font-semibold">User Information</h2>
-                                <p className="text-sm text-default-500">
+                                <p className="text-soft text-sm">
                                   Admin and staff account details
                                 </p>
                               </CardHeader>
@@ -447,7 +457,7 @@ export default function DashboardPage() {
                                       <Avatar name={user.name} />
                                       <div>
                                         <p className="font-medium">{user.name}</p>
-                                        <p className="text-sm text-default-500">{user.email}</p>
+                                        <p className="text-softer text-sm">{user.email}</p>
                                       </div>
                                     </div>
 
@@ -462,7 +472,7 @@ export default function DashboardPage() {
                             <PremiumPanel>
                               <CardHeader className="flex flex-col items-start gap-1 px-6 pt-6">
                                 <h2 className="text-xl font-semibold">System Settings</h2>
-                                <p className="text-sm text-default-500">
+                                <p className="text-soft text-sm">
                                   Current configuration details
                                 </p>
                               </CardHeader>
@@ -471,7 +481,7 @@ export default function DashboardPage() {
                                 {settingsItems.map((item, index) => (
                                   <div key={item.label}>
                                     <div className="flex items-center justify-between py-2">
-                                      <span className="text-default-500">{item.label}</span>
+                                      <span className="text-softer">{item.label}</span>
                                       <span className="font-medium">{item.value}</span>
                                     </div>
                                     {index !== settingsItems.length - 1 && <Divider />}
@@ -498,17 +508,19 @@ export default function DashboardPage() {
   );
 }
 
-function PremiumPanel({
-  children,
-  className = "",
-}: {
-  children: React.ReactNode;
+type PremiumPanelProps = {
+  children: ReactNode;
   className?: string;
-}) {
+};
+
+function PremiumPanel({ children, className }: PremiumPanelProps) {
   return (
     <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
       <Card
-        className={`glass-panel rounded-[28px] border border-default-200/60 bg-white/10 shadow-none backdrop-blur-xl ${className}`}
+        className={cn(
+          "glass-panel rounded-[28px] border border-default-200/60 bg-white/10 shadow-none backdrop-blur-xl",
+          className
+        )}
       >
         {children}
       </Card>
@@ -516,22 +528,20 @@ function PremiumPanel({
   );
 }
 
-function InsightCard({
-  icon,
-  title,
-  text,
-}: {
-  icon: React.ReactNode;
+type InsightCardProps = {
+  icon: ReactNode;
   title: string;
   text: string;
-}) {
+};
+
+function InsightCard({ icon, title, text }: InsightCardProps) {
   return (
     <div className="rounded-2xl border border-default-200/60 bg-white/5 p-4 backdrop-blur-sm">
       <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
         {icon}
       </div>
       <p className="font-medium">{title}</p>
-      <p className="mt-1 text-sm text-default-600 dark:text-default-400">{text}</p>
+      <p className="text-soft mt-1 text-sm">{text}</p>
     </div>
   );
 }
@@ -574,4 +584,19 @@ function DashboardSkeleton() {
       </Card>
     </div>
   );
+}
+
+function getTransactionStatusColor(
+  status: TransactionStatus
+): "success" | "warning" | "danger" {
+  switch (status) {
+    case TransactionStatus.COMPLETED:
+      return "success";
+    case TransactionStatus.PENDING:
+      return "warning";
+    case TransactionStatus.FAILED:
+      return "danger";
+    default:
+      return "warning";
+  }
 }

@@ -1,15 +1,22 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
 const repo = "app-eyvan";
 
-const nextConfig: NextConfig = {
-  output: "export",
-  basePath: `/${repo}`,
-  assetPrefix: `/${repo}/`,
-  images: {
-    unoptimized: true,
-  },
-  trailingSlash: true,
-};
+export default function nextConfig(phase: string): NextConfig {
+  const isDev = phase === PHASE_DEVELOPMENT_SERVER;
 
-export default nextConfig;
+  return {
+    output: "export",
+    images: {
+      unoptimized: true,
+    },
+    trailingSlash: true,
+    ...(isDev
+      ? {}
+      : {
+          basePath: `/${repo}`,
+          assetPrefix: `/${repo}/`,
+        }),
+  };
+}

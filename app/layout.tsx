@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "./providers";
@@ -21,16 +21,30 @@ export const metadata: Metadata = {
     template: "%s | EduBoard",
   },
   description:
-    "A modern educational dashboard built with Next.js, HeroUI, and Tailwind CSS.",
+    "A premium educational dashboard built with Next.js, HeroUI, Tailwind CSS, and smooth modern interactions.",
+  applicationName: "EduBoard",
   keywords: [
+    "EduBoard",
     "dashboard",
     "education dashboard",
     "moodle dashboard",
     "nextjs dashboard",
     "heroui dashboard",
     "admin panel",
+    "analytics dashboard",
+    "inventory dashboard",
+    "user management",
   ],
-  applicationName: "EduBoard",
+  authors: [{ name: "Divine Hart" }],
+  creator: "Divine Hart",
+  publisher: "EduBoard",
+  category: "technology",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0b1220",
 };
 
 export default function RootLayout({
@@ -40,9 +54,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} animated-bg min-h-screen text-foreground antialiased`}>
+      <body
+        suppressHydrationWarning
+        className={`${geistSans.variable} ${geistMono.variable} animated-bg min-h-screen font-sans text-foreground antialiased`}
+      >
         <AppProvider>
-          <div className="relative min-h-screen">
+          <div className="relative isolate min-h-screen overflow-x-hidden">
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.12),transparent_24%),radial-gradient(circle_at_bottom_right,rgba(168,85,247,0.10),transparent_22%)]" />
             {children}
           </div>
         </AppProvider>
